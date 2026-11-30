@@ -1,9 +1,80 @@
+import OpenAI from 'openai';
 import { NextResponse } from 'next/server';
+import { ANALYZE_INSTRUCTIONS, ANALYZE_MODEL } from '@/lib/ai/analyze';
 
 type AnalyzeRequest = {
   resume?: unknown;
   jobDescription?: unknown;
 };
+
+const ANALYZE_OUTPUT_SCHEMA = {
+  type: 'object',
+  properties: {
+    questions: {
+      type: 'array',
+      items: { type: 'string' },
+      maxItems: 3,
+    },
+  },
+  required: ['questions'],
+  additionalProperties: false,
+};
+
+function isValidAnalyzeResult(
+  value: unknown,
+): value is { questions: string[] } {
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    !('questions' in value) ||
+    Object.keys(value).length !== 1 ||
+    !Array.isArray(value.questions) ||
+    value.questions.length > 3
+  ) {
+    return false;
+  }
+
+  return value.questions.every(
+    (question) => typeof question === 'string' && question.trim().length > 0,
+  );
+}
+
+async function requestAnalyzeResult(
+  resume: string,
+  jobDescription: string,
+): Promise<unknown> {
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  const response = await openai.responses.create({
+    model: ANALYZE_MODEL,
+    instructions: ANALYZE_INSTRUCTIONS,
+    input: `Resume:\n${resume}\n\nJob description:\n${jobDescription}`,
+    text: {
+      format: {
+        type: 'json_schema',
+        name: 'analyze_result',
+        strict: true,
+        schema: ANALYZE_OUTPUT_SCHEMA,
+      },
+    },
+  });
+
+  if (
+    response.status !== 'completed' ||
+    response.output.some(
+      (item) =>
+        item.type === 'message' &&
+        item.content.some((content) => content.type === 'refusal'),
+    )
+  ) {
+    throw new Error('Analyze response was refused or incomplete.');
+  }
+
+  try {
+    return JSON.parse(response.output_text);
+  } catch {
+    throw new Error('Analyze response was not valid JSON.');
+  }
+}
 
 export async function POST(request: Request) {
   let body: AnalyzeRequest;
@@ -31,31 +102,21 @@ export async function POST(request: Request) {
     );
   }
 
-  // Temporary development-only mock behavior; remove when real AI analysis is implemented.
-  const mockNeedsClarification = true;
+  try {
+    const result = await requestAnalyzeResult(body.resume, body.jobDescription);
 
-  return NextResponse.json(
-    mockNeedsClarification
-      ? {
-          needsClarification: true,
-          clarifications: [
-            {
-              id: 'clarification-1',
-              question:
-                'Which accomplishment from your resume would you most like to emphasize for this role?',
-            },
-            {
-              id: 'clarification-2',
-              question:
-                'Which relevant skill or technology would you like to provide more detail about?',
-            },
-            {
-              id: 'clarification-3',
-              question:
-                'Is there any related experience not fully represented in your resume?',
-            },
-          ],
-        }
-      : { needsClarification: false, clarifications: [] },
-  );
+    if (!isValidAnalyzeResult(result)) {
+      throw new Error('Analyze response did not match the expected format.');
+    }
+
+    return NextResponse.json({
+      needsClarification: result.questions.length > 0,
+      clarifications: result.questions.map((question, index) => ({
+        id: `clarification-${index + 1}`,
+        question,
+      })),
+    });
+  } catch {
+    return NextResponse.json({ error: 'Analysis failed.' }, { status: 500 });
+  }
 }

@@ -1,3 +1,5 @@
+export const ANALYZE_MODEL = 'gpt-6.1-terra';
+
 export const ANALYZE_INSTRUCTIONS = `Analyze the resume against the job description to determine whether clarification is needed before generating tailored resume suggestions.
 
 The purpose of clarification is to uncover factual information that could meaningfully change the tailoring result. Do not ask questions merely because additional detail might be useful.
@@ -30,8 +32,9 @@ Missing qualifications:
 - When context matters, ask whether the experience was professional, academic, personal, or another type.
 
 Metrics:
-
-- Ask about metrics only when an outcome or impact metric could meaningfully strengthen a relevant accomplishment.
+- Ask about metrics only when the lack of an outcome or impact metric prevents a relevant accomplishment from being described strongly or accurately.
+- Do not ask for metrics merely because a quantified result could make an already-supported accomplishment more impressive.
+- If the resume already provides a clear qualitative outcome, such as reduced timeouts, improved reliability, increased capacity, or faster performance, that may be sufficient for tailoring without clarification.
 - Useful metrics may include improvements in speed, reliability, scale, efficiency, revenue, conversion, adoption, error reduction, or other meaningful outcomes.
 - Do not ask for arbitrary activity counts simply to make a bullet quantitative.
 - Do not pressure the user to provide a metric if they do not know one.
