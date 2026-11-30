@@ -102,6 +102,24 @@ export async function POST(request: Request) {
     );
   }
 
+  if (process.env.MOCK_ANALYZE === 'true') {
+    return NextResponse.json({
+      needsClarification: true,
+      clarifications: [
+        {
+          id: 'clarification-1',
+          question:
+            'Do you have professional React experience that is not currently listed on your resume? If so, briefly describe where you used it.',
+        },
+        {
+          id: 'clarification-2',
+          question:
+            'Did your performance improvements produce a measurable result? If so, briefly describe the impact.',
+        },
+      ],
+    });
+  }
+
   try {
     const result = await requestAnalyzeResult(body.resume, body.jobDescription);
 
