@@ -7,11 +7,11 @@ const SUGGESTIONS_OUTPUT_SCHEMA = {
       type: 'array',
       maxItems: 5,
       items: {
-        oneOf: [
+        anyOf: [
           {
             type: 'object',
             properties: {
-              type: { const: 'rewrite' },
+              type: { type: 'string', enum: ['rewrite'] },
               title: { type: 'string' },
               targetSection: { type: 'string' },
               originalBullets: {
@@ -33,7 +33,7 @@ const SUGGESTIONS_OUTPUT_SCHEMA = {
           {
             type: 'object',
             properties: {
-              type: { const: 'add' },
+              type: { type: 'string', enum: ['add'] },
               title: { type: 'string' },
               targetSection: { type: 'string' },
               suggestedBullet: { type: 'string' },
@@ -44,7 +44,7 @@ const SUGGESTIONS_OUTPUT_SCHEMA = {
           {
             type: 'object',
             properties: {
-              type: { const: 'remove' },
+              type: { type: 'string', enum: ['remove'] },
               title: { type: 'string' },
               targetSection: { type: 'string' },
               originalBullet: { type: 'string' },
