@@ -1,5 +1,65 @@
 import { NextResponse } from 'next/server';
 
+const SUGGESTIONS_OUTPUT_SCHEMA = {
+  type: 'object',
+  properties: {
+    suggestions: {
+      type: 'array',
+      maxItems: 5,
+      items: {
+        oneOf: [
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'rewrite' },
+              title: { type: 'string' },
+              targetSection: { type: 'string' },
+              originalBullets: {
+                type: 'array',
+                minItems: 1,
+                items: { type: 'string' },
+              },
+              suggestedBullet: { type: 'string' },
+            },
+            required: [
+              'type',
+              'title',
+              'targetSection',
+              'originalBullets',
+              'suggestedBullet',
+            ],
+            additionalProperties: false,
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'add' },
+              title: { type: 'string' },
+              targetSection: { type: 'string' },
+              suggestedBullet: { type: 'string' },
+            },
+            required: ['type', 'title', 'targetSection', 'suggestedBullet'],
+            additionalProperties: false,
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'remove' },
+              title: { type: 'string' },
+              targetSection: { type: 'string' },
+              originalBullet: { type: 'string' },
+            },
+            required: ['type', 'title', 'targetSection', 'originalBullet'],
+            additionalProperties: false,
+          },
+        ],
+      },
+    },
+  },
+  required: ['suggestions'],
+  additionalProperties: false,
+};
+
 export async function POST() {
   return NextResponse.json({
     suggestions: [
