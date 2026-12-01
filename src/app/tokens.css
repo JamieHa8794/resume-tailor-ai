@@ -28,6 +28,11 @@
   --space-24: 24px;
   --space-32: 32px;
 
+  /* Layout dimensions used by workflow scrolling. */
+  --workflow-header-height: 64px;
+  --page-bottom-padding: 120px;
+  --workflow-section-adjustment: 1px;
+
   /* Shared controls */
   --radius-control: 8px;
   --focus-ring: 2px solid var(--raspberry);

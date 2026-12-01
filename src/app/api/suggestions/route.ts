@@ -64,27 +64,29 @@ export async function POST() {
   return NextResponse.json({
     suggestions: [
       {
-        id: 'suggestion-1',
+        type: 'rewrite',
         title: 'Lead cross-functional delivery',
-        originalBullet:
+        targetSection: 'Experience',
+        originalBullets: [
           'Coordinated cross-functional projects to deliver work on schedule.',
+          'Tracked project milestones and communicated progress to stakeholders.',
+        ],
         suggestedBullet:
           'Led cross-functional projects from planning through delivery, consistently meeting deadlines.',
       },
       {
-        id: 'suggestion-2',
+        type: 'add',
         title: 'Improve stakeholder reporting',
-        originalBullet: 'Created weekly reports for project stakeholders.',
+        targetSection: 'Experience',
         suggestedBullet:
           'Delivered clear weekly project reports to keep stakeholders aligned.',
       },
       {
-        id: 'suggestion-3',
+        type: 'remove',
         title: 'Streamline request handling',
+        targetSection: 'Experience',
         originalBullet:
           "Improved the team's process for handling incoming requests.",
-        suggestedBullet:
-          'Streamlined incoming request handling to improve team efficiency.',
       },
     ],
   });

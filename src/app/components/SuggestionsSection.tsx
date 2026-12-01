@@ -8,10 +8,10 @@ import type {
   WorkflowStage,
 } from './workflow-types';
 
-type SuggestionResponse = Pick<
-  Suggestion,
-  'id' | 'title' | 'originalBullet' | 'suggestedBullet'
->;
+type SuggestionResponse =
+  | { type: 'rewrite'; title: string; targetSection: string; originalBullets: string[]; suggestedBullet: string }
+  | { type: 'add'; title: string; targetSection: string; suggestedBullet: string }
+  | { type: 'remove'; title: string; targetSection: string; originalBullet: string };
 type SuggestionsSectionProps = {
   clarificationResults: ClarificationResult[];
   workflowStage: WorkflowStage;
@@ -62,16 +62,18 @@ export function SuggestionsSection({
             ? result.error
             : 'Suggestions failed.',
         );
-      setSuggestions(
-        result.suggestions.map((suggestion) => ({
-          ...suggestion,
-          initialSuggestedBullet: suggestion.suggestedBullet,
-          decision: 'pending',
-          selectedBullet: null,
-          isEditing: false,
-        })),
-      );
-      setSelectedSuggestionId(result.suggestions[0]?.id ?? null);
+      const loadedSuggestions = result.suggestions.map((suggestion, index) => ({
+        ...suggestion,
+        id: `suggestion-${index + 1}`,
+        ...(suggestion.type === 'remove'
+          ? {}
+          : { initialSuggestedBullet: suggestion.suggestedBullet }),
+        decision: 'pending' as const,
+        selectedBullet: null,
+        isEditing: false,
+      })) as Suggestion[];
+      setSuggestions(loadedSuggestions);
+      setSelectedSuggestionId(loadedSuggestions[0]?.id ?? null);
     } catch (requestError) {
       setSuggestionsError(
         requestError instanceof Error
@@ -93,23 +95,31 @@ export function SuggestionsSection({
   function updateSuggestion(id: string, update: Partial<Suggestion>) {
     setSuggestions((current) =>
       current.map((suggestion) =>
-        suggestion.id === id ? { ...suggestion, ...update } : suggestion,
+        suggestion.id === id
+          ? ({ ...suggestion, ...update } as Suggestion)
+          : suggestion,
       ),
     );
   }
   function handleAccept(suggestion: Suggestion) {
     updateSuggestion(suggestion.id, {
       decision: 'accepted',
-      selectedBullet: suggestion.suggestedBullet,
+      selectedBullet: suggestion.type === 'remove' ? null : suggestion.suggestedBullet,
     });
   }
   function handleReject(suggestion: Suggestion) {
     updateSuggestion(suggestion.id, {
       decision: 'rejected',
-      selectedBullet: suggestion.originalBullet,
+      selectedBullet:
+        suggestion.type === 'add'
+          ? null
+          : suggestion.type === 'rewrite'
+            ? suggestion.originalBullets.join('\n')
+            : suggestion.originalBullet,
     });
   }
   function handleSave(suggestion: Suggestion) {
+    if (suggestion.type === 'remove') return;
     if (suggestion.suggestedBullet.trim().length === 0) return;
     updateSuggestion(suggestion.id, {
       savedSuggestedBullet: suggestion.suggestedBullet,
@@ -119,6 +129,7 @@ export function SuggestionsSection({
     });
   }
   function handleCancelEdit(suggestion: Suggestion) {
+    if (suggestion.type === 'remove') return;
     updateSuggestion(suggestion.id, {
       suggestedBullet:
         suggestion.savedSuggestedBullet ?? suggestion.initialSuggestedBullet,
@@ -126,6 +137,7 @@ export function SuggestionsSection({
     });
   }
   function handleRevert(suggestion: Suggestion) {
+    if (suggestion.type === 'remove') return;
     updateSuggestion(suggestion.id, {
       suggestedBullet: suggestion.initialSuggestedBullet,
       savedSuggestedBullet: suggestion.initialSuggestedBullet,

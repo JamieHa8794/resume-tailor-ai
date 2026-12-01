@@ -23,14 +23,27 @@ export type SuggestionResponseSubmissionStatus =
   | 'succeeded'
   | 'failed';
 
-export type Suggestion = {
+type SuggestionBase = {
   id: string;
   title: string;
-  originalBullet: string;
-  suggestedBullet: string;
-  initialSuggestedBullet: string;
-  savedSuggestedBullet?: string;
+  targetSection: string;
   decision: ReviewDecision;
   selectedBullet: string | null;
   isEditing: boolean;
 };
+
+export type Suggestion =
+  | (SuggestionBase & {
+      type: 'rewrite';
+      originalBullets: string[];
+      suggestedBullet: string;
+      initialSuggestedBullet: string;
+      savedSuggestedBullet?: string;
+    })
+  | (SuggestionBase & {
+      type: 'add';
+      suggestedBullet: string;
+      initialSuggestedBullet: string;
+      savedSuggestedBullet?: string;
+    })
+  | (SuggestionBase & { type: 'remove'; originalBullet: string });

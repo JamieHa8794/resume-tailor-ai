@@ -1,6 +1,7 @@
 .section {
   color: var(--espresso);
   font-family: var(--font-family);
+  min-height: calc(100vh - var(--workflow-header-height) - var(--page-bottom-padding) - var(--workflow-section-adjustment));
 }
 
 .section h2 {
