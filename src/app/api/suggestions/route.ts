@@ -171,6 +171,36 @@ function formatClarificationContext(results: ClarificationResult[]): string {
     .join('\n')}`;
 }
 
+function buildMockSuggestions() {
+  return [
+    {
+      type: 'rewrite' as const,
+      title: 'Lead cross-functional delivery',
+      targetSection: 'Experience',
+      originalBullets: [
+        'Coordinated cross-functional projects to deliver work on schedule.',
+        'Tracked project milestones and communicated progress to stakeholders.',
+      ],
+      suggestedBullet:
+        'Led cross-functional projects from planning through delivery, consistently meeting deadlines.',
+    },
+    {
+      type: 'add' as const,
+      title: 'Improve stakeholder reporting',
+      targetSection: 'Experience',
+      suggestedBullet:
+        'Delivered clear weekly project reports to keep stakeholders aligned.',
+    },
+    {
+      type: 'remove' as const,
+      title: 'Streamline request handling',
+      targetSection: 'Experience',
+      originalBullet:
+        "Improved the team's process for handling incoming requests.",
+    },
+  ];
+}
+
 async function requestSuggestionsResult(
   resume: string,
   jobDescription: string,
@@ -239,6 +269,15 @@ export async function POST(request: Request) {
       },
       { status: 400 },
     );
+  }
+
+  if (process.env.MOCK_SUGGESTIONS === 'true') {
+    return NextResponse.json({
+      suggestions: buildMockSuggestions().map((suggestion, index) => ({
+        id: `suggestion-${index + 1}`,
+        ...suggestion,
+      })),
+    });
   }
 
   try {
