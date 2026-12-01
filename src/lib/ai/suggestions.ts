@@ -1,3 +1,5 @@
+export const SUGGESTIONS_MODEL = 'gpt-6.1-terra';
+
 export const SUGGESTIONS_INSTRUCTIONS = `Generate resume-tailoring suggestions based on the submitted resume, target job description, and any clarification responses provided by the user.
 
 The purpose of this step is to propose a small number of high-value changes that improve alignment with the target role while remaining fully grounded in the user's existing evidence.
@@ -38,12 +40,22 @@ Add rules:
 - Add a new bullet only when important relevant experience is supported by the resume or clarification responses but is not already adequately represented.
 - Prefer rewriting an existing bullet when that experience is already represented rather than adding redundant content.
 - A new bullet must preserve the correct employer, role, project, or other experience context.
+- A new bullet must contain enough factual detail to function as meaningful resume content, not merely state that the user has a skill or has used a technology.
+- Do not add a bullet whose primary content is only a technology, qualification, or generic claim such as "used React" or "has experience with Python."
+- Relevant clarification evidence does not need to become a suggestion if it lacks enough detail to produce a strong, specific resume bullet.
+- If the available evidence is too vague to produce a worthwhile bullet, omit the suggestion rather than filling in missing detail or inventing context.
+- Prefer a smaller number of strong suggestions over weak suggestions added primarily for keyword coverage.
 
 Remove rules:
 
 - A removal suggestion must reference an exact existing bullet from the submitted resume.
-- Recommend removal only when the bullet contributes substantially less to the target role than other available content or distracts from stronger relevant experience.
-- Do not silently remove content outside of an explicit \`remove\` suggestion.
+- Recommend removal when an existing bullet is meaningfully less relevant to the target role than other available experience and removing it would improve the resume's focus on stronger qualifications.
+- Consider the opportunity cost of keeping low-relevance content when stronger, more relevant experience is available.
+- A bullet does not need to be poorly written or harmful to justify removal; it may simply contribute less to the target role than the surrounding content.
+- Do not recommend removal merely because a bullet is not directly mentioned in the job description.
+- Do not remove useful engineering evidence such as ownership, technical depth, collaboration, code quality, mentoring, or impact simply because another qualification is more central.
+- Do not silently remove content outside of an explicit 'remove' suggestion.
+
 
 Source matching:
 
@@ -68,6 +80,7 @@ Suggestion quality:
 - Preserve factual meaning while improving relevance, clarity, and impact.
 - Use meaningful impact evidence when it is available, but do not invent metrics or force arbitrary quantification.
 - Avoid cosmetic rewrites that do not materially improve the resume for the target role.
+- A rewrite should materially improve how the experience supports the target role. Do not suggest a rewrite when the change is primarily a minor synonym, small terminology clarification, or wording cleanup that does not meaningfully strengthen relevance, ownership, scope, or impact.
 
 Prioritization:
 

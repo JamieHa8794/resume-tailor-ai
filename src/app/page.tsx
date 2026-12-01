@@ -5,7 +5,10 @@ import { ClarificationSection } from './components/ClarificationSection';
 import { FinalOutputSection } from './components/FinalOutputSection';
 import { InputSection } from './components/InputSection';
 import { LandingSection } from './components/LandingSection';
-import { SuggestionsSection } from './components/SuggestionsSection';
+import {
+  SuggestionsSection,
+  type SuggestionResponse,
+} from './components/SuggestionsSection';
 import { WorkflowHeader } from './components/WorkflowHeader';
 import type {
   Clarification,
@@ -46,7 +49,51 @@ export default function ResumeTailor() {
     applied: 0,
     total: 0,
   });
+  const [suggestions, setSuggestions] = useState<SuggestionResponse[] | null>(
+    null,
+  );
+  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
+  const [suggestionsError, setSuggestionsError] = useState('');
   const previousWorkflowStage = useRef<WorkflowStage | null>(null);
+
+  async function loadSuggestions(
+    resume: string,
+    jobDescription: string,
+    nextClarificationResults: ClarificationResult[],
+  ) {
+    setSuggestions(null);
+    setSuggestionsError('');
+    setIsLoadingSuggestions(true);
+    try {
+      const response = await fetch('/api/suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resume,
+          jobDescription,
+          clarificationResults: nextClarificationResults,
+        }),
+      });
+      const result: { suggestions?: SuggestionResponse[]; error?: unknown } =
+        await response.json();
+      if (!response.ok || !Array.isArray(result.suggestions)) {
+        throw new Error(
+          typeof result.error === 'string'
+            ? result.error
+            : 'Suggestions failed.',
+        );
+      }
+      setSuggestions(result.suggestions);
+    } catch (requestError) {
+      setSuggestionsError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Suggestions failed.',
+      );
+    } finally {
+      setIsLoadingSuggestions(false);
+    }
+  }
 
   useEffect(() => {
     if (previousWorkflowStage.current === null) {
@@ -78,11 +125,19 @@ export default function ResumeTailor() {
     setClarificationResults([]);
     setFinalOutput('');
     setSuggestionCounts({ applied: 0, total: 0 });
-    setWorkflowStage(needsClarification ? 'clarifying' : 'suggestions');
+    if (needsClarification) {
+      setSuggestions(null);
+      setSuggestionsError('');
+      setWorkflowStage('clarifying');
+    } else {
+      void loadSuggestions(resume, jobDescription, []);
+      setWorkflowStage('suggestions');
+    }
   }
 
   function handleClarificationComplete(results: ClarificationResult[]) {
     setClarificationResults(results);
+    void loadSuggestions(submittedResume, submittedJobDescription, results);
     setWorkflowStage('suggestions');
   }
 
@@ -92,6 +147,8 @@ export default function ResumeTailor() {
     setClarificationResults([]);
     setFinalOutput('');
     setSuggestionCounts({ applied: 0, total: 0 });
+    setSuggestions(null);
+    setSuggestionsError('');
   }
 
   function handleEditClarifications() {
@@ -132,10 +189,17 @@ export default function ResumeTailor() {
       )}
       {(workflowStage === 'suggestions' || workflowStage === 'complete') && (
         <SuggestionsSection
-          resume={submittedResume}
-          jobDescription={submittedJobDescription}
-          clarificationResults={clarificationResults}
           workflowStage={workflowStage}
+          suggestions={suggestions}
+          isLoadingSuggestions={isLoadingSuggestions}
+          suggestionsError={suggestionsError}
+          onRetrySuggestions={() =>
+            void loadSuggestions(
+              submittedResume,
+              submittedJobDescription,
+              clarificationResults,
+            )
+          }
           onLoaded={() => {
             if (workflowStage === 'suggestions') {
               scrollToWorkflowHeading('suggestions');

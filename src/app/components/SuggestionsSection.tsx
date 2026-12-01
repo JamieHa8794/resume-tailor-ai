@@ -2,21 +2,21 @@ import { useEffect, useState } from 'react';
 import { SuggestionCard } from './SuggestionCard';
 import styles from './SuggestionsSection.module.css';
 import type {
-  ClarificationResult,
   SuggestionResponseSubmissionStatus,
   Suggestion,
   WorkflowStage,
 } from './workflow-types';
 
-type SuggestionResponse =
+export type SuggestionResponse =
   | { type: 'rewrite'; title: string; targetSection: string; originalBullets: string[]; suggestedBullet: string }
   | { type: 'add'; title: string; targetSection: string; suggestedBullet: string }
   | { type: 'remove'; title: string; targetSection: string; originalBullet: string };
 type SuggestionsSectionProps = {
-  resume: string;
-  jobDescription: string;
-  clarificationResults: ClarificationResult[];
   workflowStage: WorkflowStage;
+  suggestions: SuggestionResponse[] | null;
+  isLoadingSuggestions: boolean;
+  suggestionsError: string;
+  onRetrySuggestions: () => void;
   onComplete: (
     finalOutput: string,
     appliedCount: number,
@@ -27,10 +27,11 @@ type SuggestionsSectionProps = {
 };
 
 export function SuggestionsSection({
-  resume,
-  jobDescription,
-  clarificationResults,
   workflowStage,
+  suggestions: loadedSuggestionResponses,
+  isLoadingSuggestions,
+  suggestionsError,
+  onRetrySuggestions,
   onComplete,
   onEdit,
   onLoaded,
@@ -39,8 +40,6 @@ export function SuggestionsSection({
   const [selectedSuggestionId, setSelectedSuggestionId] = useState<
     string | null
   >(null);
-  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
-  const [suggestionsError, setSuggestionsError] = useState('');
   const [
     suggestionResponseSubmissionStatus,
     setSuggestionResponseSubmissionStatus,
@@ -49,24 +48,9 @@ export function SuggestionsSection({
   const [suggestionResponseConfirmation, setSuggestionResponseConfirmation] =
     useState('');
 
-  async function loadSuggestions() {
-    setIsLoadingSuggestions(true);
-    setSuggestionsError('');
-    try {
-      const response = await fetch('/api/suggestions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resume, jobDescription, clarificationResults }),
-      });
-      const result: { suggestions?: SuggestionResponse[]; error?: unknown } =
-        await response.json();
-      if (!response.ok || !Array.isArray(result.suggestions))
-        throw new Error(
-          typeof result.error === 'string'
-            ? result.error
-            : 'Suggestions failed.',
-        );
-      const loadedSuggestions = result.suggestions.map((suggestion, index) => ({
+  useEffect(() => {
+    if (loadedSuggestionResponses === null) return;
+    const loadedSuggestions = loadedSuggestionResponses.map((suggestion, index) => ({
         ...suggestion,
         id: `suggestion-${index + 1}`,
         ...(suggestion.type === 'remove'
@@ -75,26 +59,13 @@ export function SuggestionsSection({
         decision: 'pending' as const,
         selectedBullet: null,
         isEditing: false,
-      })) as Suggestion[];
-      setSuggestions(loadedSuggestions);
-      setSelectedSuggestionId(loadedSuggestions[0]?.id ?? null);
-    } catch (requestError) {
-      setSuggestionsError(
-        requestError instanceof Error
-          ? requestError.message
-          : 'Suggestions failed.',
-      );
-    } finally {
-      setIsLoadingSuggestions(false);
-      window.requestAnimationFrame(onLoaded);
-    }
-  }
-
-  useEffect(() => {
-    // Loading begins when this stage mounts; the component is remounted for a new workflow run.
+    })) as Suggestion[];
+    // The API response is external state that initializes the review state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void loadSuggestions();
-  }, []);
+    setSuggestions(loadedSuggestions);
+    setSelectedSuggestionId(loadedSuggestions[0]?.id ?? null);
+    window.requestAnimationFrame(onLoaded);
+  }, [loadedSuggestionResponses, onLoaded]);
 
   function updateSuggestion(id: string, update: Partial<Suggestion>) {
     setSuggestions((current) =>
@@ -209,7 +180,6 @@ export function SuggestionsSection({
 
   function handleContinue() {
     if (
-      suggestions.length === 0 ||
       suggestions.some((suggestion) => suggestion.decision === 'pending') ||
       suggestionResponseSubmissionStatus !== 'idle'
     )
@@ -261,11 +231,23 @@ export function SuggestionsSection({
         <button
           className={styles.secondaryButton}
           type="button"
-          onClick={() => void loadSuggestions()}
+          onClick={onRetrySuggestions}
         >
           Retry
         </button>
       )}
+      {!isLoadingSuggestions &&
+        loadedSuggestionResponses !== null &&
+        !suggestionsError &&
+        suggestions.length === 0 && (
+          <div className={styles.emptyState}>
+            <h3>No changes suggested</h3>
+            <p>
+              Your resume already aligns well with this role based on the
+              information provided.
+            </p>
+          </div>
+        )}
       {!isLoadingSuggestions && suggestions.length > 0 && (
         <div className={styles.workspace}>
           <nav className={styles.navigator} aria-label="Suggestions">
@@ -329,7 +311,6 @@ export function SuggestionsSection({
         type="button"
         onClick={handleContinue}
         disabled={
-          suggestions.length === 0 ||
           suggestions.some((suggestion) => suggestion.decision === 'pending') ||
           suggestionResponseSubmissionStatus !== 'idle'
         }

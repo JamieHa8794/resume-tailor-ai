@@ -206,6 +206,23 @@
   color: var(--mocha);
   font-style: italic;
 }
+.emptyState {
+  margin: 0 auto;
+  max-width: 760px;
+  text-align: center;
+}
+.emptyState h3 {
+  color: var(--mocha);
+  font-size: var(--text-2xl);
+  line-height: 32px;
+  margin: 0;
+}
+.emptyState p {
+  color: var(--mocha);
+  font-size: var(--text-base);
+  line-height: 26px;
+  margin: var(--space-8) 0 0;
+}
 button:focus-visible,
 .editingField:focus-visible {
   outline: var(--focus-ring);
