@@ -36,6 +36,8 @@ function scrollToWorkflowHeading(workflowStage: WorkflowStage) {
 export default function ResumeTailor() {
   const [workflowStage, setWorkflowStage] = useState<WorkflowStage>('landing');
   const [clarifications, setClarifications] = useState<Clarification[]>([]);
+  const [submittedResume, setSubmittedResume] = useState('');
+  const [submittedJobDescription, setSubmittedJobDescription] = useState('');
   const [clarificationResults, setClarificationResults] = useState<
     ClarificationResult[]
   >([]);
@@ -67,7 +69,11 @@ export default function ResumeTailor() {
   function handleAnalysisComplete(
     needsClarification: boolean,
     nextClarifications: Clarification[],
+    resume: string,
+    jobDescription: string,
   ) {
+    setSubmittedResume(resume);
+    setSubmittedJobDescription(jobDescription);
     setClarifications(nextClarifications);
     setClarificationResults([]);
     setFinalOutput('');
@@ -126,6 +132,8 @@ export default function ResumeTailor() {
       )}
       {(workflowStage === 'suggestions' || workflowStage === 'complete') && (
         <SuggestionsSection
+          resume={submittedResume}
+          jobDescription={submittedJobDescription}
           clarificationResults={clarificationResults}
           workflowStage={workflowStage}
           onLoaded={() => {

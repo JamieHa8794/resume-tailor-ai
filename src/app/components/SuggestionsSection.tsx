@@ -13,6 +13,8 @@ type SuggestionResponse =
   | { type: 'add'; title: string; targetSection: string; suggestedBullet: string }
   | { type: 'remove'; title: string; targetSection: string; originalBullet: string };
 type SuggestionsSectionProps = {
+  resume: string;
+  jobDescription: string;
   clarificationResults: ClarificationResult[];
   workflowStage: WorkflowStage;
   onComplete: (
@@ -25,6 +27,8 @@ type SuggestionsSectionProps = {
 };
 
 export function SuggestionsSection({
+  resume,
+  jobDescription,
   clarificationResults,
   workflowStage,
   onComplete,
@@ -52,7 +56,7 @@ export function SuggestionsSection({
       const response = await fetch('/api/suggestions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clarificationResults }),
+        body: JSON.stringify({ resume, jobDescription, clarificationResults }),
       });
       const result: { suggestions?: SuggestionResponse[]; error?: unknown } =
         await response.json();

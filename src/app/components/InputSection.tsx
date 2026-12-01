@@ -7,6 +7,8 @@ type InputSectionProps = {
   onAnalysisComplete: (
     needsClarification: boolean,
     clarifications: Clarification[],
+    resume: string,
+    jobDescription: string,
   ) => void;
   onEdit: () => void;
 };
@@ -66,6 +68,8 @@ export function InputSection({
         result.needsClarification
           ? (result.clarifications as Clarification[])
           : [],
+        resume,
+        jobDescription,
       );
     } catch (requestError) {
       setInputError(
