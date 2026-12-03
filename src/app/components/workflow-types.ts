@@ -42,6 +42,8 @@ export type Suggestion =
     })
   | (SuggestionBase & {
       type: 'add';
+      targetEntry: string;
+      insertAfterBullet: string;
       suggestedBullet: string;
       initialSuggestedBullet: string;
       savedSuggestedBullet?: string;

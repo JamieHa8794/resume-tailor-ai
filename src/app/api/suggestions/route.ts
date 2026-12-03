@@ -30,6 +30,8 @@ type ModelSuggestion =
       type: 'add';
       title: string;
       targetSection: string;
+      targetEntry: string;
+      insertAfterBullet: string;
       suggestedBullet: string;
     }
   | {
@@ -77,9 +79,18 @@ const SUGGESTIONS_OUTPUT_SCHEMA = {
               type: { type: 'string', enum: ['add'] },
               title: { type: 'string' },
               targetSection: { type: 'string' },
+              targetEntry: { type: 'string' },
+              insertAfterBullet: { type: 'string' },
               suggestedBullet: { type: 'string' },
             },
-            required: ['type', 'title', 'targetSection', 'suggestedBullet'],
+            required: [
+              'type',
+              'title',
+              'targetSection',
+              'targetEntry',
+              'insertAfterBullet',
+              'suggestedBullet',
+            ],
             additionalProperties: false,
           },
           {
@@ -143,7 +154,13 @@ function isValidSuggestionResult(
     }
 
     if (suggestion.type === 'add') {
-      return isNonEmptyString(suggestion.suggestedBullet);
+      return (
+        isNonEmptyString(suggestion.targetEntry) &&
+        isNonEmptyString(suggestion.insertAfterBullet) &&
+        resume.includes(suggestion.targetEntry) &&
+        resume.includes(suggestion.insertAfterBullet) &&
+        isNonEmptyString(suggestion.suggestedBullet)
+      );
     }
 
     if (suggestion.type === 'remove') {
@@ -188,6 +205,9 @@ function buildMockSuggestions() {
       type: 'add' as const,
       title: 'Improve stakeholder reporting',
       targetSection: 'Experience',
+      targetEntry: 'Acme Corp — Project Manager | 2021–2024',
+      insertAfterBullet:
+        'Coordinated cross-functional projects to deliver work on schedule.',
       suggestedBullet:
         'Delivered clear weekly project reports to keep stakeholders aligned.',
     },

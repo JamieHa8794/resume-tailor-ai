@@ -40,6 +40,9 @@ Add rules:
 - Add a new bullet only when important relevant experience is supported by the resume or clarification responses but is not already adequately represented.
 - Prefer rewriting an existing bullet when that experience is already represented rather than adding redundant content.
 - A new bullet must preserve the correct employer, role, project, or other experience context.
+- Every \`add\` suggestion must include \`targetEntry\`, containing exact existing text from the submitted resume that identifies the specific resume entry where the bullet belongs. Make it sufficiently specific to distinguish that entry from other jobs, projects, roles, or sections.
+- Every \`add\` suggestion must include \`insertAfterBullet\`, containing the exact existing bullet text from the submitted resume immediately after which the new bullet should be placed. This bullet must belong to \`targetEntry\`.
+- Do not return an \`add\` suggestion if there is no reliable existing entry and exact bullet anchor for placement.
 - A new bullet must contain enough factual detail to function as meaningful resume content, not merely state that the user has a skill or has used a technology.
 - Do not add a bullet whose primary content is only a technology, qualification, or generic claim such as "used React" or "has experience with Python."
 - Relevant clarification evidence does not need to become a suggestion if it lacks enough detail to produce a strong, specific resume bullet.

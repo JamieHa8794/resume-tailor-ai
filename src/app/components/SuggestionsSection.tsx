@@ -9,7 +9,14 @@ import type {
 
 export type SuggestionResponse =
   | { type: 'rewrite'; title: string; targetSection: string; originalBullets: string[]; suggestedBullet: string }
-  | { type: 'add'; title: string; targetSection: string; suggestedBullet: string }
+  | {
+      type: 'add';
+      title: string;
+      targetSection: string;
+      targetEntry: string;
+      insertAfterBullet: string;
+      suggestedBullet: string;
+    }
   | { type: 'remove'; title: string; targetSection: string; originalBullet: string };
 type SuggestionsSectionProps = {
   workflowStage: WorkflowStage;
