@@ -20,6 +20,7 @@ export type SuggestionResponse =
   | { type: 'remove'; title: string; targetSection: string; originalBullet: string };
 type SuggestionsSectionProps = {
   workflowStage: WorkflowStage;
+  submittedResume: string;
   suggestions: SuggestionResponse[] | null;
   isLoadingSuggestions: boolean;
   suggestionsError: string;
@@ -35,6 +36,7 @@ type SuggestionsSectionProps = {
 
 export function SuggestionsSection({
   workflowStage,
+  submittedResume,
   suggestions: loadedSuggestionResponses,
   isLoadingSuggestions,
   suggestionsError,
@@ -137,11 +139,32 @@ export function SuggestionsSection({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          suggestions: suggestions.map(({ id, decision, selectedBullet }) => ({
-            id,
-            decision,
-            selectedBullet,
-          })),
+          resume: submittedResume,
+          suggestions: suggestions.map((suggestion) => {
+            if (suggestion.type === 'rewrite') {
+              return {
+                type: suggestion.type,
+                originalBullets: suggestion.originalBullets,
+                decision: suggestion.decision,
+                selectedBullet: suggestion.selectedBullet,
+              };
+            }
+            if (suggestion.type === 'add') {
+              return {
+                type: suggestion.type,
+                targetEntry: suggestion.targetEntry,
+                insertAfterBullet: suggestion.insertAfterBullet,
+                decision: suggestion.decision,
+                selectedBullet: suggestion.selectedBullet,
+              };
+            }
+            return {
+              type: suggestion.type,
+              originalBullet: suggestion.originalBullet,
+              decision: suggestion.decision,
+              selectedBullet: suggestion.selectedBullet,
+            };
+          }),
         }),
       });
       const result: {

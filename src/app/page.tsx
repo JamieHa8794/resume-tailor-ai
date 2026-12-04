@@ -190,6 +190,7 @@ export default function ResumeTailor() {
       {(workflowStage === 'suggestions' || workflowStage === 'complete') && (
         <SuggestionsSection
           workflowStage={workflowStage}
+          submittedResume={submittedResume}
           suggestions={suggestions}
           isLoadingSuggestions={isLoadingSuggestions}
           suggestionsError={suggestionsError}
