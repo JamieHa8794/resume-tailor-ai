@@ -210,6 +210,8 @@ export function SuggestionsSection({
 
   function handleContinue() {
     if (
+      isLoadingSuggestions ||
+      suggestionsError ||
       suggestions.some((suggestion) => suggestion.decision === 'pending') ||
       suggestionResponseSubmissionStatus !== 'idle'
     )
@@ -341,6 +343,8 @@ export function SuggestionsSection({
         type="button"
         onClick={handleContinue}
         disabled={
+          isLoadingSuggestions ||
+          Boolean(suggestionsError) ||
           suggestions.some((suggestion) => suggestion.decision === 'pending') ||
           suggestionResponseSubmissionStatus !== 'idle'
         }
