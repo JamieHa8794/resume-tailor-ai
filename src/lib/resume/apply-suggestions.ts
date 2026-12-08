@@ -67,6 +67,15 @@ function getLinePrefix(line: ResumeLine): string {
   return line.content.match(/^(\s*(?:(?:[-*+•◦▪‣▸])[ \t]*|(?:\d+[.)])[ \t]+)?)/)?.[1] ?? '';
 }
 
+function normalizeSelectedBullet(selectedBullet: string, prefix: string): string {
+  const hasBulletPrefix = /^\s*(?:[-*+•◦▪‣▸][ \t]*|(?:\d+[.)])[ \t]+)$/.test(
+    prefix,
+  );
+  if (!hasBulletPrefix) return selectedBullet;
+
+  return selectedBullet.replace(/^\s*(?:[-*+•◦▪‣▸][ \t]*|(?:\d+[.)])[ \t]+)/, '');
+}
+
 export function applyReviewedSuggestions(
   originalResume: string,
   suggestions: ReviewedSuggestion[],
@@ -98,10 +107,14 @@ export function applyReviewedSuggestions(
         throw new Error('Accepted suggestions have conflicting source lines.');
       }
       const prefix = getLinePrefix(lines[firstLine]);
+      const replacement = normalizeSelectedBullet(
+        suggestion.selectedBullet as string,
+        prefix,
+      );
       for (const line of sourceLines) {
         rewriteLines.set(line, {
           firstLine,
-          replacement: suggestion.selectedBullet as string,
+          replacement,
           prefix,
         });
       }
@@ -133,8 +146,9 @@ export function applyReviewedSuggestions(
     const rewrite = rewriteLines.get(anchorLine);
     const insertionLine = rewrite?.firstLine ?? anchorLine;
     const prefix = rewrite?.prefix ?? getLinePrefix(anchor);
+    const bullet = normalizeSelectedBullet(suggestion.selectedBullet, prefix);
     const existing = additions.get(insertionLine) ?? [];
-    existing.push({ bullet: suggestion.selectedBullet, prefix, ending: anchor.ending });
+    existing.push({ bullet, prefix, ending: anchor.ending });
     additions.set(insertionLine, existing);
   }
 
