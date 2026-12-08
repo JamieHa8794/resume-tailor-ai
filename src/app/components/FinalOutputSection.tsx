@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import styles from './FinalOutputSection.module.css';
 
 type FinalOutputSectionProps = {
@@ -11,8 +12,31 @@ export function FinalOutputSection({
   appliedCount,
   totalCount,
 }: FinalOutputSectionProps) {
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState('');
+  const copyResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyResetTimer.current) {
+        clearTimeout(copyResetTimer.current);
+      }
+    };
+  }, []);
+
   async function handleCopyFinalOutput() {
-    await navigator.clipboard.writeText(finalOutput);
+    setCopyError('');
+    try {
+      await navigator.clipboard.writeText(finalOutput);
+      setCopied(true);
+      if (copyResetTimer.current) {
+        clearTimeout(copyResetTimer.current);
+      }
+      copyResetTimer.current = setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+      setCopyError('Could not copy the final résumé. Please try again.');
+    }
   }
 
   return (
@@ -31,9 +55,10 @@ export function FinalOutputSection({
             {appliedCount} of {totalCount} suggested changes applied
           </span>
           <button type="button" onClick={handleCopyFinalOutput}>
-            Copy
+            {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
+        {copyError && <p role="alert">{copyError}</p>}
         <textarea
           className={styles.document}
           value={finalOutput}
