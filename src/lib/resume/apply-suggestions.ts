@@ -61,8 +61,10 @@ function findUniqueLineIndex(lines: ResumeLine[], text: string): number {
   return matches[0].index;
 }
 
-function getLinePrefix(line: ResumeLine, source: string): string {
-  return line.content.slice(0, line.content.indexOf(source));
+function getLinePrefix(line: ResumeLine): string {
+  // Formatting belongs to the resume line, not to the model's source text.
+  // This keeps the prefix stable when the source includes the bullet marker.
+  return line.content.match(/^(\s*(?:(?:[-*+•◦▪‣▸])[ \t]*|(?:\d+[.)])[ \t]+)?)/)?.[1] ?? '';
 }
 
 export function applyReviewedSuggestions(
@@ -95,7 +97,7 @@ export function applyReviewedSuggestions(
       if (sourceLines.some((line) => rewriteLines.has(line) || removedLines.has(line))) {
         throw new Error('Accepted suggestions have conflicting source lines.');
       }
-      const prefix = getLinePrefix(lines[firstLine], suggestion.originalBullets[0]);
+      const prefix = getLinePrefix(lines[firstLine]);
       for (const line of sourceLines) {
         rewriteLines.set(line, {
           firstLine,
@@ -130,7 +132,7 @@ export function applyReviewedSuggestions(
 
     const rewrite = rewriteLines.get(anchorLine);
     const insertionLine = rewrite?.firstLine ?? anchorLine;
-    const prefix = rewrite?.prefix ?? getLinePrefix(anchor, suggestion.insertAfterBullet);
+    const prefix = rewrite?.prefix ?? getLinePrefix(anchor);
     const existing = additions.get(insertionLine) ?? [];
     existing.push({ bullet: suggestion.selectedBullet, prefix, ending: anchor.ending });
     additions.set(insertionLine, existing);
