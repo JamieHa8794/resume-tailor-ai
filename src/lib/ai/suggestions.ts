@@ -27,6 +27,12 @@ Evidence rules:
 Rewrite rules:
 
 - A rewrite may use one existing bullet or combine multiple existing bullets when doing so produces a stronger and more relevant bullet.
+- Preserve the focus of an already-strong bullet when it clearly represents a specific responsibility or accomplishment.
+- Do not broaden a focused bullet merely to include additional technologies or qualifications from clarification responses.
+- Use clarification evidence to strengthen a rewrite only when it clearly describes the same work, feature, or accomplishment as the source bullet.
+- Do not merge separate responsibilities or accomplishments into one bullet solely to increase keyword coverage.
+- If clarification evidence reveals a distinct, important accomplishment that is not adequately represented in the resume, consider an \`add\` suggestion instead, provided all Add rules are satisfied.
+- If neither a strong rewrite nor a strong add is supported, omit the suggestion.
 - Every source bullet used in a rewrite must be identified exactly as it appears in the submitted resume.
 - Only combine source bullets that belong to the same resume experience entry.
 - Do not combine bullets across different employers.
@@ -38,6 +44,7 @@ Rewrite rules:
 Add rules:
 
 - Add a new bullet only when important relevant experience is supported by the resume or clarification responses but is not already adequately represented.
+- If clarification evidence reveals a distinct, high-value accomplishment that directly supports a central requirement of the target job and is not already represented in the resume, prefer an \`add\` suggestion rather than omitting it, provided the evidence is specific enough to satisfy all other Add rules.
 - Prefer rewriting an existing bullet when that experience is already represented rather than adding redundant content.
 - A new bullet must preserve the correct employer, role, project, or other experience context.
 - Every \`add\` suggestion must include \`targetEntry\`, containing exact existing text from the submitted resume that identifies the specific resume entry where the bullet belongs. Make it sufficiently specific to distinguish that entry from other jobs, projects, roles, or sections.
