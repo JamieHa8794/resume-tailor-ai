@@ -1,6 +1,11 @@
 import OpenAI from 'openai';
 import { NextResponse } from 'next/server';
 import { ANALYZE_INSTRUCTIONS, ANALYZE_MODEL } from '@/lib/ai/analyze';
+import {
+  isWithinLength,
+  MAX_JOB_DESCRIPTION_LENGTH,
+  MAX_RESUME_LENGTH,
+} from '@/lib/ai/input-limits';
 
 type AnalyzeRequest = {
   resume?: unknown;
@@ -98,6 +103,18 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json(
       { error: 'Resume input and job description are required.' },
+      { status: 400 },
+    );
+  }
+
+  if (
+    !isWithinLength(body.resume, MAX_RESUME_LENGTH) ||
+    !isWithinLength(body.jobDescription, MAX_JOB_DESCRIPTION_LENGTH)
+  ) {
+    return NextResponse.json(
+      {
+        error: `Resume must be ${MAX_RESUME_LENGTH.toLocaleString()} characters or fewer and job description must be ${MAX_JOB_DESCRIPTION_LENGTH.toLocaleString()} characters or fewer.`,
+      },
       { status: 400 },
     );
   }

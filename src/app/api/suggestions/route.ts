@@ -4,6 +4,13 @@ import {
   SUGGESTIONS_INSTRUCTIONS,
   SUGGESTIONS_MODEL,
 } from '@/lib/ai/suggestions';
+import {
+  isWithinLength,
+  MAX_CLARIFICATION_QUESTION_LENGTH,
+  MAX_CLARIFICATION_RESPONSE_LENGTH,
+  MAX_JOB_DESCRIPTION_LENGTH,
+  MAX_RESUME_LENGTH,
+} from '@/lib/ai/input-limits';
 
 type ClarificationResult = {
   id?: unknown;
@@ -114,6 +121,17 @@ const SUGGESTIONS_OUTPUT_SCHEMA = {
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
+}
+
+function hasValidClarificationLengths(result: ClarificationResult): boolean {
+  return (
+    (result.question === undefined ||
+      (typeof result.question === 'string' &&
+        isWithinLength(result.question, MAX_CLARIFICATION_QUESTION_LENGTH))) &&
+    (result.answer === undefined ||
+      (typeof result.answer === 'string' &&
+        isWithinLength(result.answer, MAX_CLARIFICATION_RESPONSE_LENGTH)))
+  );
 }
 
 function isValidSuggestionResult(
@@ -286,6 +304,31 @@ export async function POST(request: Request) {
       {
         error:
           'Resume, job description, and clarification results are required.',
+      },
+      { status: 400 },
+    );
+  }
+
+  if (
+    !isWithinLength(body.resume, MAX_RESUME_LENGTH) ||
+    !isWithinLength(body.jobDescription, MAX_JOB_DESCRIPTION_LENGTH)
+  ) {
+    return NextResponse.json(
+      {
+        error: `Resume must be ${MAX_RESUME_LENGTH.toLocaleString()} characters or fewer and job description must be ${MAX_JOB_DESCRIPTION_LENGTH.toLocaleString()} characters or fewer.`,
+      },
+      { status: 400 },
+    );
+  }
+
+  if (
+    body.clarificationResults.some(
+      (result) => !hasValidClarificationLengths(result),
+    )
+  ) {
+    return NextResponse.json(
+      {
+        error: `Each clarification question must be ${MAX_CLARIFICATION_QUESTION_LENGTH.toLocaleString()} characters or fewer and each response must be ${MAX_CLARIFICATION_RESPONSE_LENGTH.toLocaleString()} characters or fewer.`,
       },
       { status: 400 },
     );
