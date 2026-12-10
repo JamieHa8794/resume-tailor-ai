@@ -12,6 +12,14 @@ Resume Tailor AI uses the OpenAI API to analyze a resume against a specific job 
   width="850"
 />
 
+### Answer optional clarification questions
+
+<img
+  src="docs/screenshots/clarification.png"
+  alt="Clarification questions generated from the resume and job description"
+  width="850"
+/>
+
 ### Review each suggested change
 
 <img
